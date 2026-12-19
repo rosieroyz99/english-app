@@ -1,0 +1,22 @@
+{
+  "name": "english-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "english app",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rosieroyz99/english-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/rosieroyz99/english-app/issues"
+  },
+  "homepage": "https://github.com/rosieroyz99/english-app#readme"
+}
