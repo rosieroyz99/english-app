@@ -9,7 +9,8 @@
   "description": "english app",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build --workspaces"
   },
   "repository": {
     "type": "git",
@@ -22,5 +23,8 @@
   "bugs": {
     "url": "https://github.com/rosieroyz99/english-app/issues"
   },
-  "homepage": "https://github.com/rosieroyz99/english-app#readme"
+  "homepage": "https://github.com/rosieroyz99/english-app#readme",
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
 }
