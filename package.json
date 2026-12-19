@@ -1,7 +1,10 @@
 {
   "name": "english-app",
   "private": true,
-  "workspaces": ["client"],
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "version": "1.0.0",
   "description": "english app",
   "main": "index.js",
