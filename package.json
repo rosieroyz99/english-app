@@ -1,12 +1,12 @@
 {
-  "name": "english-app",
+  "name": "meowdee-english",
   "private": true,
   "workspaces": [
     "client",
     "server"
   ],
   "version": "1.0.0",
-  "description": "english app",
+  "description": "Meowdee English: an ad-free English-learning app for Thai speakers",
   "main": "index.js",
   "scripts": {
     "dev": "concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
@@ -15,16 +15,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rosieroyz99/english-app.git"
+    "url": "git+https://github.com/rosieroyz99/meowdee-english.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/rosieroyz99/english-app/issues"
+    "url": "https://github.com/rosieroyz99/meowdee-english/issues"
   },
-  "homepage": "https://github.com/rosieroyz99/english-app#readme",
+  "homepage": "https://github.com/rosieroyz99/meowdee-english#readme",
   "devDependencies": {
     "concurrently": "^10.1.0"
   }

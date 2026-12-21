@@ -18,7 +18,7 @@ export default function App() {
 
   return (
     <main>
-      <h1>English app</h1>
+      <h1>Meowdee English</h1>
       {error && <p>Server error: {error}</p>}
       {!error && !health && <p>Checking server...</p>}
       {health && <p>Server status: {health.status}</p>}
