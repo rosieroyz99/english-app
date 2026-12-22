@@ -17,7 +17,14 @@ if (!MONGODB_URI) {
   process.exit(1);
 }
 
-await mongoose.connect(MONGODB_URI);
+// Exit on failure ourselves: under PM2, a failed top-level await
+// leaves the process hanging instead of exiting, so PM2 never retries.
+try {
+  await mongoose.connect(MONGODB_URI);
+} catch (err) {
+  console.error("Could not connect to MongoDB:", err);
+  process.exit(1);
+}
 console.log("Connected to MongoDB");
 
 app.listen(PORT, () => {
