@@ -7,6 +7,7 @@ module.exports = {
       env: {
         NODE_ENV: "production",
         PORT: 3001,
+        ENV_FILE: "/home/deploy/meowdee.env",
       },
     },
   ],
