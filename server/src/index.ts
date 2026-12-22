@@ -17,6 +17,11 @@ if (!MONGODB_URI) {
   process.exit(1);
 }
 
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET is not set. Add it to server/.env");
+  process.exit(1);
+}
+
 // Exit on failure ourselves: under PM2, a failed top-level await
 // leaves the process hanging instead of exiting, so PM2 never retries.
 try {
