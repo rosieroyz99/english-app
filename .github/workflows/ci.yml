@@ -61,4 +61,4 @@ jobs:
           TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
         run: |
           ssh -i ~/.ssh/deploy_key "$TARGET" \
-            'cd meowdee-english && npm ci --omit=dev -w server && pm2 startOrReload ecosystem.config.cjs && pm2 save'
+            'cd meowdee-english && npm ci --omit=dev -w server && ENV_FILE=/home/deploy/meowdee.env node server/dist/seed.js && pm2 startOrReload ecosystem.config.cjs && pm2 save'
