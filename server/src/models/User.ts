@@ -20,6 +20,8 @@ const userSchema = new Schema(
       trim: true,
       maxlength: 50,
     },
+    resetTokenHash: { type: String, select: false },
+    resetTokenExpires: { type: Date, select: false },
   },
   { timestamps: true },
 );

@@ -1,14 +1,19 @@
 import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
 import request from "supertest";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "../app.js";
 import { UserModel } from "../models/User.js";
+import { sendEmail } from "../email/send.js";
+
+// Fake email: record what would be sent instead of sending it.
+vi.mock("../email/send.js", () => ({ sendEmail: vi.fn().mockResolvedValue(undefined) }));
 
 let mongo: MongoMemoryServer;
 
 beforeAll(async () => {
   process.env.JWT_SECRET = "test-secret";
+  process.env.APP_URL = "http://localhost:5173";
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri());
   await UserModel.init(); // build the unique-email index before testing duplicates
@@ -21,6 +26,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await UserModel.deleteMany({});
+  vi.mocked(sendEmail).mockClear();
 });
 
 const mom = { name: "Mom", email: "mom@example.com", password: "meowmeow123" };
@@ -98,5 +104,69 @@ describe("GET /api/auth/me and POST /api/auth/logout", () => {
       .get("/api/auth/me")
       .set("Cookie", "meowdee_session=not.a.real-token");
     expect(res.status).toBe(401);
+  });
+});
+
+// Pull the token out of the last (fake) email's link.
+function lastResetToken(): string {
+  const email = vi.mocked(sendEmail).mock.lastCall?.[0];
+  const match = email?.text.match(/token=([0-9a-f]{64})/);
+  if (!match) throw new Error("No reset email was sent");
+  return match[1];
+}
+
+describe("password reset", () => {
+  beforeEach(async () => {
+    await request(app).post("/api/auth/register").send(mom).expect(201);
+  });
+
+  it("gives the same reply for a real and an unknown email, but only emails the real one", async () => {
+    const real = await request(app).post("/api/auth/forgot-password").send({ email: mom.email });
+    const unknown = await request(app).post("/api/auth/forgot-password").send({ email: "nobody@example.com" });
+
+    expect(real.status).toBe(200);
+    expect(real.body).toEqual(unknown.body);
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(sendEmail).mock.lastCall?.[0].to).toBe(mom.email);
+  });
+
+  it("resets the password and logs you in", async () => {
+    await request(app).post("/api/auth/forgot-password").send({ email: mom.email }).expect(200);
+
+    const res = await request(app)
+      .post("/api/auth/reset-password")
+      .send({ token: lastResetToken(), password: "newpassword99" });
+    expect(res.status).toBe(200);
+    expect(res.headers["set-cookie"]?.[0]).toMatch(/^meowdee_session=/);
+
+    await request(app).post("/api/auth/login").send({ email: mom.email, password: mom.password }).expect(401);
+    await request(app).post("/api/auth/login").send({ email: mom.email, password: "newpassword99" }).expect(200);
+  });
+
+  it("only lets a link work once", async () => {
+    await request(app).post("/api/auth/forgot-password").send({ email: mom.email }).expect(200);
+    const token = lastResetToken();
+
+    await request(app).post("/api/auth/reset-password").send({ token, password: "newpassword99" }).expect(200);
+    const again = await request(app).post("/api/auth/reset-password").send({ token, password: "hacker12345" });
+    expect(again.status).toBe(400);
+  });
+
+  it("rejects an expired link", async () => {
+    await request(app).post("/api/auth/forgot-password").send({ email: mom.email }).expect(200);
+    await UserModel.updateOne({ email: mom.email }, { resetTokenExpires: new Date(Date.now() - 1000) });
+
+    const res = await request(app)
+      .post("/api/auth/reset-password")
+      .send({ token: lastResetToken(), password: "newpassword99" });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/expired/);
+  });
+
+  it("rejects a made-up token", async () => {
+    const res = await request(app)
+      .post("/api/auth/reset-password")
+      .send({ token: "a".repeat(64), password: "newpassword99" });
+    expect(res.status).toBe(400);
   });
 });

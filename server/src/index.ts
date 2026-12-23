@@ -22,6 +22,11 @@ if (!process.env.JWT_SECRET) {
   process.exit(1);
 }
 
+if (!process.env.APP_URL) {
+  console.error("APP_URL is not set. Add it to server/.env");
+  process.exit(1);
+}
+
 // Exit on failure ourselves: under PM2, a failed top-level await
 // leaves the process hanging instead of exiting, so PM2 never retries.
 try {

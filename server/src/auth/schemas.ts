@@ -22,5 +22,12 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Please enter your password"),
 });
 
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z.object({
+  token: z.string().regex(/^[0-9a-f]{64}$/, "This reset link is invalid"),
+  password,
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
