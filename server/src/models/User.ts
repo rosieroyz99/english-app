@@ -1,4 +1,5 @@
 import { Schema, model, type InferSchemaType } from "mongoose";
+import { STAGES } from "./stages.js";
 
 const userSchema = new Schema(
   {
@@ -22,6 +23,7 @@ const userSchema = new Schema(
     },
     resetTokenHash: { type: String, select: false },
     resetTokenExpires: { type: Date, select: false },
+    startStage: { type: String, enum: STAGES },
   },
   { timestamps: true },
 );
