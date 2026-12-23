@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import type { Item, LevelDetail } from "../api";
+import { api, type Item, type LevelDetail } from "../api";
 import { buildLesson, type Step } from "./buildLesson";
 import { canSpeak, speak } from "./speak";
 
@@ -24,6 +24,7 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
   const step: Step | undefined = steps[index];
 
@@ -32,11 +33,22 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
     if (step && (step.type === "intro" || step.type === "listen")) speak(step.item.english);
   }, [index, step]);
 
+  async function save() {
+    setSaveState("saving");
+    try {
+      await api.completeLevel(level.key, mistakes);
+      setSaveState("saved");
+    } catch {
+      setSaveState("error");
+    }
+  }
+
   function restart() {
     setSteps(buildLesson(level.items));
     setIndex(0);
     setPicked(null);
     setMistakes(0);
+    setSaveState("idle");
   }
 
   // No step left: the lesson is over.
@@ -51,6 +63,14 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
             ? "Perfect, no mistakes! · ไม่มีผิดเลย"
             : `Mistakes: ${mistakes} · ผิด ${mistakes} ครั้ง`}
         </p>
+        {saveState === "saving" && <p className="text-sm">Saving... · กำลังบันทึก...</p>}
+        {saveState === "saved" && <p className="text-sm">Saved ✅ · บันทึกแล้ว</p>}
+        {saveState === "error" && (
+          <p role="alert" className="text-sm text-red-700">
+            Couldn't save. · บันทึกไม่ได้{" "}
+            <button onClick={save} className="underline">Try again · ลองอีกครั้ง</button>
+          </p>
+        )}
         <button onClick={restart} className="w-full rounded-lg border-2 border-cocoa py-3 font-bold">
           Practice again · ฝึกอีกครั้ง
         </button>
@@ -67,7 +87,8 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
 
   function next() {
     setPicked(null);
-    setIndex((i) => i + 1);
+    setIndex(index + 1);
+    if (index + 1 >= steps.length) save(); // that was the last step
   }
 
   function choose(option: Item) {

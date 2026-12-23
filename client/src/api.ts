@@ -9,6 +9,10 @@ export type Item = {
 };
 export type LevelDetail = { key: string; stage: Stage; titleEn: string; titleTh: string; items: Item[] };
 
+export type ProgressEntry = {
+  levelKey: string; timesCompleted: number; bestMistakes: number; lastCompletedAt: string;
+};
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -46,4 +50,10 @@ export const api = {
     request<AuthResponse>("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) }),
   levels: () => request<{ levels: LevelSummary[] }>("/levels"),
   level: (key: string) => request<{ level: LevelDetail }>(`/levels/${encodeURIComponent(key)}`),
+  progress: () => request<{ progress: ProgressEntry[] }>("/progress"),
+  completeLevel: (levelKey: string, mistakes: number) =>
+    request<{ progress: ProgressEntry }>("/progress", {
+      method: "POST",
+      body: JSON.stringify({ levelKey, mistakes }),
+    }),
 };
