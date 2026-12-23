@@ -1,6 +1,14 @@
 export type Stage = "beginner" | "intermediate" | "advanced";
 export type User = { id: string; name: string; email: string; startStage: Stage | null };
 
+export type LevelSummary = {
+  key: string; stage: Stage; order: number; titleEn: string; titleTh: string; itemCount: number;
+};
+export type Item = {
+  key: string; kind: "word" | "phrase" | "sentence"; english: string; thai: string; emoji?: string;
+};
+export type LevelDetail = { key: string; stage: Stage; titleEn: string; titleTh: string; items: Item[] };
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -36,4 +44,6 @@ export const api = {
     request<{ message: string }>("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }),
   resetPassword: (token: string, password: string) =>
     request<AuthResponse>("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) }),
+  levels: () => request<{ levels: LevelSummary[] }>("/levels"),
+  level: (key: string) => request<{ level: LevelDetail }>(`/levels/${encodeURIComponent(key)}`),
 };

@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import StagePicker from "./StagePicker";
+import PathScreen from "./PathScreen";
 
 export default function HomePage() {
-  const { user, loading, logout } = useAuth();
+  const { user, loading } = useAuth();
 
   if (loading) return <p>Loading... · กำลังโหลด...</p>;
 
@@ -18,10 +19,5 @@ export default function HomePage() {
 
   if (!user.startStage) return <StagePicker />;
 
-  return (
-    <div className="flex flex-col items-center gap-4">
-      <h1 className="text-4xl font-bold">Hello, {user.name}! · สวัสดี 😻</h1>
-      <button onClick={logout} className="underline">Log out · ออกจากระบบ</button>
-    </div>
-  );
+  return <PathScreen user={user} />;
 }
