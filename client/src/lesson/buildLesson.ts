@@ -1,0 +1,44 @@
+import type { Item } from "../api";
+
+export type QuizType = "pickThai" | "pickEnglish" | "listen";
+
+export type Step =
+  | { type: "intro"; item: Item }
+  | { type: QuizType; item: Item; options: Item[] };
+
+const GROUP_SIZE = 4;
+const QUIZ_TYPES: QuizType[] = ["pickThai", "pickEnglish", "listen"];
+
+// Fisher–Yates shuffle: every order is equally likely. Returns a new list.
+export function shuffle<T>(list: T[], random = Math.random): T[] {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// The right answer plus up to 3 wrong ones, shuffled.
+function optionsFor(item: Item, all: Item[], random: () => number): Item[] {
+  const wrong = shuffle(all.filter((other) => other.key !== item.key), random).slice(0, 3);
+  return shuffle([item, ...wrong], random);
+}
+
+export function buildLesson(items: Item[], random = Math.random): Step[] {
+  const steps: Step[] = [];
+  let quizCount = 0;
+
+  for (let start = 0; start < items.length; start += GROUP_SIZE) {
+    const group = items.slice(start, start + GROUP_SIZE);
+
+    for (const item of group) steps.push({ type: "intro", item });
+
+    for (const item of shuffle(group, random)) {
+      const type = QUIZ_TYPES[quizCount % QUIZ_TYPES.length];
+      steps.push({ type, item, options: optionsFor(item, items, random) });
+      quizCount++;
+    }
+  }
+  return steps;
+}
