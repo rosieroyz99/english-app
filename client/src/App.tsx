@@ -1,27 +1,16 @@
-import { useEffect, useState } from "react";
-
-type Health = { status: string };
+import { Route, Routes } from "react-router";
+import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
+import SignUpPage from "./pages/SignUpPage";
 
 export default function App() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetch("/api/health")
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<Health>;
-      })
-      .then(setHealth)
-      .catch((err: Error) => setError(err.message));
-  }, []);
-
   return (
-    <main className="min-h-screen bg-blush text-cocoa flex flex-col items-center justify-center gap-2">
-      <h1 className="text-4xl font-bold">Meowdee English 😻</h1>
-      {error && <p>Server error: {error}</p>}
-      {!error && !health && <p>Checking server...</p>}
-      {health && <p>Server status: {health.status}</p>}
+    <main className="min-h-screen bg-blush text-cocoa flex flex-col items-center justify-center p-6">
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignUpPage />} />
+      </Routes>
     </main>
   );
 }
