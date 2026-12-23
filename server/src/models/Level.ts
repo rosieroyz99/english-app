@@ -5,7 +5,7 @@ const levelSchema = new Schema(
   {
     key: { type: String, required: true, unique: true, trim: true },
     stage: { type: String, enum: STAGES, required: true },
-    order: { type: Number, required: true, unique: true },
+    order: { type: Number, required: true },
     titleEn: { type: String, required: true, trim: true },
     titleTh: { type: String, required: true, trim: true },
     items: [{ type: Schema.Types.ObjectId, ref: "Item", required: true }],
