@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, type User } from "../api";
+import { api, type Stage, type User } from "../api";
 
 type AuthContextValue = {
   user: User | null;
@@ -8,6 +8,7 @@ type AuthContextValue = {
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   resetPassword: (token: string, password: string) => Promise<void>;
+  chooseStage: (stage: Stage) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -39,13 +40,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
   }
 
+  async function chooseStage(stage: Stage) {
+    const data = await api.updateMe({ startStage: stage });
+    setUser(data.user);
+  }
+
   async function logout() {
     await api.logout();
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, resetPassword }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, resetPassword, chooseStage }}>
       {children}
     </AuthContext.Provider>
   );

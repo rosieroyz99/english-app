@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { useAuth } from "../auth/AuthContext";
+import StagePicker from "./StagePicker";
 
 export default function HomePage() {
   const { user, loading, logout } = useAuth();
@@ -14,6 +15,8 @@ export default function HomePage() {
       </div>
     );
   }
+
+  if (!user.startStage) return <StagePicker />;
 
   return (
     <div className="flex flex-col items-center gap-4">

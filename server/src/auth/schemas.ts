@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { STAGES } from "../models/stages.js";
 
 const email = z
   .string()
@@ -28,6 +29,8 @@ export const resetPasswordSchema = z.object({
   token: z.string().regex(/^[0-9a-f]{64}$/, "This reset link is invalid"),
   password,
 });
+
+export const updateMeSchema = z.object({ startStage: z.enum(STAGES) });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

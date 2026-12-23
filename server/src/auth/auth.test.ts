@@ -170,3 +170,27 @@ describe("password reset", () => {
     expect(res.status).toBe(400);
   });
 });
+describe("PATCH /api/auth/me (start stage)", () => {
+  it("starts empty, then saves the stage you pick", async () => {
+    const agent = request.agent(app);
+    const registered = await agent.post("/api/auth/register").send(mom).expect(201);
+    expect(registered.body.user.startStage).toBeNull();
+
+    const res = await agent.patch("/api/auth/me").send({ startStage: "intermediate" });
+    expect(res.status).toBe(200);
+    expect(res.body.user.startStage).toBe("intermediate");
+
+    const me = await agent.get("/api/auth/me").expect(200);
+    expect(me.body.user.startStage).toBe("intermediate");
+  });
+
+  it("rejects a stage that doesn't exist", async () => {
+    const agent = request.agent(app);
+    await agent.post("/api/auth/register").send(mom).expect(201);
+    await agent.patch("/api/auth/me").send({ startStage: "expert" }).expect(400);
+  });
+
+  it("needs you to be logged in", async () => {
+    await request(app).patch("/api/auth/me").send({ startStage: "beginner" }).expect(401);
+  });
+});

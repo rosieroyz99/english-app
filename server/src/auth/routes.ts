@@ -1,7 +1,14 @@
 import { Router, type Response } from "express";
 import bcrypt from "bcryptjs";
 import { UserModel } from "../models/User.js";
-import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schemas.js";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  updateMeSchema,
+} from "./schemas.js";
+import { requireAuth } from "./requireAuth.js";
 import { createResetToken, hashResetToken } from "./resetTokens.js";
 import { sendEmail } from "../email/send.js";
 import { resetPasswordEmail } from "../email/templates.js";
@@ -18,10 +25,12 @@ export const authRouter = Router();
 // takes as long as a wrong password (no timing hint).
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 12);
 
-type PublicUserSource = { id: string; name: string; email: string };
+type PublicUserSource = { id: string; name: string; email: string; startStage?: string | null };
 
 function sendUser(res: Response, user: PublicUserSource, status = 200): void {
-  res.status(status).json({ user: { id: user.id, name: user.name, email: user.email } });
+  res.status(status).json({
+    user: { id: user.id, name: user.name, email: user.email, startStage: user.startStage ?? null },
+  });
 }
 
 function isDuplicateKeyError(err: unknown): boolean {
@@ -82,6 +91,26 @@ authRouter.get("/me", async (req, res) => {
 
   if (!user) {
     clearSessionCookie(res);
+    res.status(401).json({ error: "Not logged in" });
+    return;
+  }
+
+  sendUser(res, user);
+});
+
+authRouter.patch("/me", requireAuth, async (req, res) => {
+  const parsed = updateMeSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid input" });
+    return;
+  }
+
+  const user = await UserModel.findByIdAndUpdate(
+    res.locals.userId,
+    { startStage: parsed.data.startStage },
+    { returnDocument: "after" },
+  );
+  if (!user) {
     res.status(401).json({ error: "Not logged in" });
     return;
   }
