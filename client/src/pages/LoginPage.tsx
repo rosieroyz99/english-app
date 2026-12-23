@@ -43,6 +43,10 @@ export default function LoginPage() {
           autoComplete="current-password" required />
       </label>
 
+      <Link to="/forgot-password" className="-mt-2 self-end text-sm underline">
+        Forgot password? · ลืมรหัสผ่าน?
+      </Link>
+
       {error && <p role="alert" className="text-red-700">{error}</p>}
 
       <button type="submit" disabled={submitting}
