@@ -22,12 +22,20 @@ export function setMuted(muted: boolean) {
   else localStorage.removeItem(MUTE_KEY);
 }
 
+type OldSafariWindow = Window & { webkitAudioContext?: typeof AudioContext };
+
 // Browsers only allow audio after a tap, so we create the context lazily:
 // the first call always happens inside a click handler.
 function audio(): AudioContext | null {
-  if (typeof AudioContext === "undefined") return null; // very old browser: no sound, no crash
+  // Older iPhones only know the old name, webkitAudioContext.
+  const AudioCtx = window.AudioContext ?? (window as OldSafariWindow).webkitAudioContext;
+  if (!AudioCtx) return null; // no audio support: no sound, no crash
   if (!ctx) {
-    ctx = new AudioContext();
+    // iPhone: play even when the silent switch is on, like the spoken words do.
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
+
+    ctx = new AudioCtx();
     const comp = ctx.createDynamicsCompressor(); // keeps stacked notes from clipping
     master = ctx.createGain();
     master.gain.value = VOLUME;
@@ -37,8 +45,21 @@ function audio(): AudioContext | null {
     const data = noiseBuf.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
-  if (ctx.state === "suspended") void ctx.resume();
+  // iPhones can leave audio "suspended" or "interrupted" (for example after
+  // a word is spoken), so wake it up whenever it isn't running.
+  if (ctx.state !== "running") void ctx.resume();
   return ctx;
+}
+
+/** Call on a tap. Plays a silent blip so iOS lets us make sound later. */
+export function unlockAudio() {
+  if (isMuted()) return;
+  const c = audio();
+  if (!c) return;
+  const blip = c.createBufferSource();
+  blip.buffer = c.createBuffer(1, 1, 22050);
+  blip.connect(c.destination);
+  blip.start(0);
 }
 
 const tr = (freq: number) => freq * 2 ** (PITCH / 12);

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { api, type Item, type LevelDetail } from "../api";
 import { buildLesson, type Step } from "./buildLesson";
 import { canSpeak, speak } from "./speak";
-import { isMuted, playFinish, playRight, playWrong, setMuted } from "./sounds";
+import { isMuted, playFinish, playRight, playWrong, setMuted, unlockAudio } from "./sounds";
 
 const PROMPTS = {
   pickThai: "What does it mean? · แปลว่าอะไร",
@@ -95,6 +95,7 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
   const progress = Math.round((index / steps.length) * 100);
 
   function next() {
+    unlockAudio(); // a tap is the only time iOS lets audio start
     setPicked(null);
     setIndex(index + 1);
     if (index + 1 >= steps.length) {
