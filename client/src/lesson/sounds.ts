@@ -6,7 +6,11 @@
 //   finish = meow, collar bell jingles, ching cymbal
 
 const PITCH = 2; // semitones up from the playground's starting pitch
-const VOLUME = 1;
+const VOLUME = 1; // into the compressor
+// After the compressor. Phone speakers are small and quiet, so we squash the
+// loud peaks (compressor) and then turn everything up (boost). Set by
+// measuring: right/wrong should be at least as loud as a plain test beep.
+const BOOST = 2.5;
 const MUTE_KEY = "meowdee_muted";
 
 let ctx: AudioContext | null = null;
@@ -36,11 +40,26 @@ function audio(): AudioContext | null {
     if (session) session.type = "playback";
 
     ctx = new AudioCtx();
-    const comp = ctx.createDynamicsCompressor(); // keeps stacked notes from clipping
+    const comp = ctx.createDynamicsCompressor(); // evens out loud and quiet notes
+    comp.threshold.value = -24;
+    comp.knee.value = 6;
+    comp.ratio.value = 8;
+    comp.attack.value = 0.002;
+    comp.release.value = 0.15;
+    const boost = ctx.createGain();
+    boost.gain.value = BOOST;
+    const limiter = ctx.createDynamicsCompressor(); // last safety net against distortion
+    limiter.threshold.value = -2;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.1;
     master = ctx.createGain();
     master.gain.value = VOLUME;
     master.connect(comp);
-    comp.connect(ctx.destination);
+    comp.connect(boost);
+    boost.connect(limiter);
+    limiter.connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = noiseBuf.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -102,8 +121,11 @@ function noise(c: AudioContext, t: number, freq: number, type: BiquadFilterType,
 
 // ---------- Instruments ----------
 // Wooden bar: deep main tone + quick overtones + a mallet "tok".
+// The octave overtone (2) adds "body" that small phone speakers can play.
 function ranat(c: AudioContext, t: number, freq: number, amp = 1) {
-  partials(c, t, freq, [[1, 0.5 * amp, 0.7], [3.93, 0.12 * amp, 0.12], [9.2, 0.04 * amp, 0.04]]);
+  partials(c, t, freq, [
+    [1, 0.5 * amp, 0.7], [2, 0.2 * amp, 0.3], [3.93, 0.12 * amp, 0.12], [9.2, 0.04 * amp, 0.04],
+  ]);
   noise(c, t, freq * 2, "bandpass", 3, 0.15 * amp, 0.025);
 }
 
@@ -202,8 +224,9 @@ export function playRight(streak: number) {
 
 export function playWrong() {
   play((c, t) => {
-    ranat(c, t, tr(196), 0.6);
-    ranat(c, t + 0.14, tr(165), 0.5);
+    // An octave higher than the playground: phone speakers can't play ~200 Hz.
+    ranat(c, t, tr(392), 0.7);
+    ranat(c, t + 0.14, tr(330), 0.6);
   });
 }
 
