@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Meowdee sound test</title>
+<!-- Temporary page for debugging lesson sounds on iPhone. Delete once fixed. -->
+<style>
+  body { margin: 0; background: #ffd6e0; color: #6b4226; font-family: system-ui, sans-serif; padding: 20px 16px 60px; }
+  main { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  h1 { margin: 0; font-size: 1.5rem; }
+  button { font: inherit; font-weight: 700; color: #6b4226; background: #fff; border: 2px solid #6b4226; border-radius: 10px; padding: 14px; text-align: left; }
+  button:active { background: #6b4226; color: #ffd6e0; }
+  pre { background: #6b4226; color: #ffd6e0; padding: 12px; border-radius: 10px; white-space: pre-wrap; word-break: break-word; font-size: .8rem; margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔊 Sound test</h1>
+  <p style="margin:0">Volume up, ringer on. Tap each button <b>in order</b> and note which ones you hear.</p>
+
+  <pre id="info">Loading...</pre>
+
+  <button id="b1">1. Beep: Web Audio (how the app does it)</button>
+  <button id="b2">2. Beep: Web Audio + "play on silent" setting</button>
+  <button id="b3">3. Beep: regular audio file</button>
+  <button id="b4">4. Spoken word (should always work)</button>
+  <button id="b5">5. Spoken word, then a Web Audio beep 2s later</button>
+
+  <p style="margin:0"><b>Log</b> (screenshot this when you're done):</p>
+  <pre id="log"></pre>
+</main>
+
+<script>
+  const logBox = document.getElementById("log");
+  const t0 = performance.now();
+  function log(msg) {
+    const s = ((performance.now() - t0) / 1000).toFixed(1);
+    logBox.textContent += `[${s}s] ${msg}\n`;
+  }
+  window.addEventListener("error", (e) => log("ERROR: " + e.message));
+  window.addEventListener("unhandledrejection", (e) => log("ERROR (promise): " + e.reason));
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let ctx = null;   // shared, like the app
+  let ctx2 = null;  // made after setting audioSession
+
+  function showInfo() {
+    document.getElementById("info").textContent = [
+      `Browser: ${navigator.userAgent}`,
+      `AudioContext: ${"AudioContext" in window ? "yes" : "no"}   webkitAudioContext: ${"webkitAudioContext" in window ? "yes" : "no"}`,
+      `audioSession: ${navigator.audioSession ? "yes (type: " + navigator.audioSession.type + ")" : "no"}`,
+      `speechSynthesis: ${"speechSynthesis" in window ? "yes" : "no"}`,
+      `Context 1 state: ${ctx ? ctx.state + "  clock: " + ctx.currentTime.toFixed(2) + "s" : "not made yet"}`,
+      `Context 2 state: ${ctx2 ? ctx2.state + "  clock: " + ctx2.currentTime.toFixed(2) + "s" : "not made yet"}`,
+    ].join("\n");
+  }
+  showInfo();
+  setInterval(showInfo, 500);
+
+  function makeCtx(label) {
+    const c = new AudioCtx();
+    log(`${label}: created, state = ${c.state}`);
+    c.onstatechange = () => log(`${label}: state changed to ${c.state}`);
+    return c;
+  }
+
+  function beep(c, label, freq = 880) {
+    if (c.state !== "running") {
+      log(`${label}: state is ${c.state}, calling resume()`);
+      c.resume().then(() => log(`${label}: resume() finished, state = ${c.state}`),
+                      (err) => log(`${label}: resume() failed: ${err}`));
+    }
+    const t = c.currentTime + 0.02;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.5, t + 0.02);
+    g.gain.linearRampToValueAtTime(0, t + 0.5);
+    o.connect(g);
+    g.connect(c.destination);
+    o.start(t);
+    o.stop(t + 0.55);
+    const before = c.currentTime;
+    log(`${label}: beep scheduled at clock ${t.toFixed(2)}s`);
+    setTimeout(() => log(`${label}: 0.5s later clock = ${c.currentTime.toFixed(2)}s (${c.currentTime > before ? "moving ✅" : "STUCK ❌"}), state = ${c.state}`), 500);
+  }
+
+  // A 0.5s sine tone as a real WAV file, made in memory.
+  function wavUrl(freq = 660, seconds = 0.5, rate = 22050) {
+    const n = Math.floor(seconds * rate);
+    const buf = new ArrayBuffer(44 + n * 2);
+    const v = new DataView(buf);
+    const str = (o, s) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+    str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVE");
+    str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, "data"); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) {
+      const fade = Math.min(1, i / 200, (n - i) / 200);
+      v.setInt16(44 + i * 2, Math.sin(2 * Math.PI * freq * i / rate) * 0.5 * fade * 32767, true);
+    }
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  }
+
+  function say(text) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.onstart = () => log(`speech: started "${text}"`);
+    u.onend = () => log(`speech: ended "${text}"`);
+    speechSynthesis.speak(u);
+  }
+
+  document.getElementById("b1").onclick = () => {
+    if (!AudioCtx) return log("1: no AudioContext at all");
+    if (!ctx) ctx = makeCtx("1");
+    beep(ctx, "1");
+  };
+
+  document.getElementById("b2").onclick = () => {
+    if (!AudioCtx) return log("2: no AudioContext at all");
+    if (navigator.audioSession) {
+      navigator.audioSession.type = "playback";
+      log(`2: audioSession.type set to ${navigator.audioSession.type}`);
+    } else log("2: no audioSession on this browser");
+    if (!ctx2) ctx2 = makeCtx("2");
+    beep(ctx2, "2", 660);
+  };
+
+  const audioEl = new Audio(wavUrl());
+  document.getElementById("b3").onclick = () => {
+    audioEl.currentTime = 0;
+    audioEl.play().then(() => log("3: audio file playing"), (err) => log("3: play() failed: " + err));
+  };
+
+  document.getElementById("b4").onclick = () => say("Hello");
+
+  document.getElementById("b5").onclick = () => {
+    if (!ctx) ctx = makeCtx("5");
+    say("Thank you");
+    setTimeout(() => beep(ctx, "5"), 2000);
+  };
+</script>
+</body>
+</html>
