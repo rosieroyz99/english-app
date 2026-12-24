@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { api, type Item, type LevelDetail } from "../api";
 import { buildLesson, type Step } from "./buildLesson";
 import { canSpeak, speak } from "./speak";
+import { isMuted, playFinish, playRight, playWrong, setMuted } from "./sounds";
 
 const PROMPTS = {
   pickThai: "What does it mean? · แปลว่าอะไร",
@@ -25,6 +26,8 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [streak, setStreak] = useState(0); // right answers in a row
+  const [muted, setMutedState] = useState(isMuted);
 
   const step: Step | undefined = steps[index];
 
@@ -49,6 +52,12 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
     setPicked(null);
     setMistakes(0);
     setSaveState("idle");
+    setStreak(0);
+  }
+
+  function toggleMute() {
+    setMuted(!muted);
+    setMutedState(!muted);
   }
 
   // No step left: the lesson is over.
@@ -88,13 +97,22 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
   function next() {
     setPicked(null);
     setIndex(index + 1);
-    if (index + 1 >= steps.length) save(); // that was the last step
+    if (index + 1 >= steps.length) {
+      // That was the last step.
+      playFinish();
+      save();
+    }
   }
 
   function choose(option: Item) {
     if (current.type === "intro" || picked) return;
     setPicked(option.key);
-    if (option.key !== current.item.key) {
+    if (option.key === current.item.key) {
+      setStreak(streak + 1);
+      playRight(streak + 1);
+    } else {
+      setStreak(0);
+      playWrong();
       setMistakes((m) => m + 1);
       setSteps((s) => [...s, current]); // try this one again at the end
     }
@@ -115,6 +133,14 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
         <div className="h-3 flex-1 rounded-full bg-white">
           <div className="h-3 rounded-full bg-cocoa transition-all" style={{ width: `${progress}%` }} />
         </div>
+        <button
+          onClick={toggleMute}
+          aria-label={muted ? "Turn sound effects on" : "Turn sound effects off"}
+          aria-pressed={muted}
+          className="text-2xl"
+        >
+          {muted ? "🔇" : "🎵"}
+        </button>
       </div>
 
       {current.type === "intro" ? (
