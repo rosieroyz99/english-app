@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Music, Volume2 } from "lucide-react";
+import { Music, Rabbit, Turtle, Volume2 } from "lucide-react";
 import { Link } from "react-router";
 import { api, type Item, type LevelDetail } from "../api";
 import { buildLesson, type Step } from "./buildLesson";
-import { canSpeak, speak } from "./speak";
+import { canSpeak, getRate, setRate, speak } from "./speak";
 import { isMuted, playFinish, playRight, playWrong, setMuted, unlockAudio } from "./sounds";
 
 const PROMPTS = {
@@ -24,6 +24,34 @@ function SpeakButton({ text, big = false }: { text: string; big?: boolean }) {
       <Volume2 aria-hidden="true" size={big ? 36 : 24} />
       Listen · ฟัง
     </button>
+  );
+}
+
+// Turtle = slow, rabbit = fast. The next Listen uses the new speed.
+function SpeedSlider() {
+  const [rate, setRateState] = useState(getRate);
+  if (!canSpeak()) return null;
+
+  function change(value: number) {
+    setRate(value); // remember it for next time
+    setRateState(value); // move the slider on screen
+  }
+
+  return (
+    <div className="flex w-full max-w-64 items-center gap-3">
+      <Turtle aria-hidden="true" size={24} className="shrink-0" />
+      <input
+        type="range"
+        min={0.5}
+        max={1.2}
+        step={0.05}
+        value={rate}
+        onChange={(e) => change(Number(e.target.value))}
+        aria-label="Speech speed"
+        className="h-11 min-w-0 flex-1 accent-cocoa"
+      />
+      <Rabbit aria-hidden="true" size={24} className="shrink-0" />
+    </div>
   );
 }
 
@@ -174,6 +202,7 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
           <p className="text-3xl font-bold">{current.item.english}</p>
           <p className="text-xl">{current.item.thai}</p>
           <SpeakButton text={current.item.english} />
+          <SpeedSlider />
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -183,10 +212,16 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
               <>
                 <p className="text-3xl font-bold">{current.item.english}</p>
                 <SpeakButton text={current.item.english} />
+                <SpeedSlider />
               </>
             )}
             {current.type === "pickEnglish" && <p className="text-3xl font-bold">{current.item.thai}</p>}
-            {current.type === "listen" && <SpeakButton text={current.item.english} big />}
+            {current.type === "listen" && (
+              <>
+                <SpeakButton text={current.item.english} big />
+                <SpeedSlider />
+              </>
+            )}
           </div>
           <div className="flex flex-col gap-2">
             {current.options.map((option) => (
