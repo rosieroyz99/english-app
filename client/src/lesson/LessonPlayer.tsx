@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Music, Volume2 } from "lucide-react";
 import { Link } from "react-router";
 import { api, type Item, type LevelDetail } from "../api";
 import { buildLesson, type Step } from "./buildLesson";
@@ -14,10 +15,39 @@ const PROMPTS = {
 function SpeakButton({ text, big = false }: { text: string; big?: boolean }) {
   if (!canSpeak()) return null;
   return (
-    <button onClick={() => speak(text)} aria-label="Play sound" className={big ? "text-6xl" : "text-3xl"}>
-      🔊
+    <button
+      onClick={() => speak(text)}
+      className={`flex items-center justify-center gap-2 rounded-full bg-cocoa font-bold text-blush shadow-md active:scale-95 ${
+        big ? "px-8 py-5 text-xl" : "px-5 py-3"
+      }`}
+    >
+      <Volume2 aria-hidden="true" size={big ? 36 : 24} />
+      Listen · ฟัง
     </button>
   );
+}
+
+// Lucide has no crossed-out music note, so we draw the slash ourselves.
+function MuteButton({ muted, onClick }: { muted: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label="Sound effects"
+      aria-pressed={!muted}
+      className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-cocoa shadow-sm active:scale-95 ${
+        muted ? "bg-blush" : "bg-white"
+      }`}
+    >
+      <Music aria-hidden="true" size={22} className={muted ? "opacity-50" : ""} />
+      {muted && <span className="absolute h-0.5 w-8 rotate-45 rounded-full bg-cocoa" />}
+    </button>
+  );
+}
+
+// Decorative (alt=""): the word itself is written right below the picture.
+function ItemPicture({ item }: { item: Item }) {
+  if (!item.image) return <span className="text-6xl">{item.emoji}</span>;
+  return <img src={`/images/items/${item.image}`} alt="" className="aspect-square w-full max-w-64 rounded-2xl" />;
 }
 
 export default function LessonPlayer({ level }: { level: LevelDetail }) {
@@ -64,7 +94,7 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
   if (!step) {
     return (
       <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-        <span className="text-6xl">🎉😻</span>
+        <img src="/images/mascot.webp" alt="" className="aspect-square w-48 rounded-3xl" />
         <h1 className="text-3xl font-bold">Lesson complete!<br />เรียนจบแล้ว</h1>
         <p>{level.titleEn} · {level.titleTh}</p>
         <p>
@@ -134,20 +164,13 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
         <div className="h-3 flex-1 rounded-full bg-white">
           <div className="h-3 rounded-full bg-cocoa transition-all" style={{ width: `${progress}%` }} />
         </div>
-        <button
-          onClick={toggleMute}
-          aria-label={muted ? "Turn sound effects on" : "Turn sound effects off"}
-          aria-pressed={muted}
-          className="text-2xl"
-        >
-          {muted ? "🔇" : "🎵"}
-        </button>
+        <MuteButton muted={muted} onClick={toggleMute} />
       </div>
 
       {current.type === "intro" ? (
         <div className="flex flex-col items-center gap-4 rounded-2xl bg-white p-6 text-center">
           <p className="text-sm">New word · คำใหม่</p>
-          <span className="text-6xl">{current.item.emoji}</span>
+          <ItemPicture item={current.item} />
           <p className="text-3xl font-bold">{current.item.english}</p>
           <p className="text-xl">{current.item.thai}</p>
           <SpeakButton text={current.item.english} />

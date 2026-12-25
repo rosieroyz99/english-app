@@ -44,6 +44,7 @@ levelsRouter.get("/:key", async (req, res) => {
         english: item.english,
         thai: item.thai,
         emoji: item.emoji,
+        image: item.image,
       })),
     },
   });

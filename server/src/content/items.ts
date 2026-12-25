@@ -4,21 +4,22 @@ export type ItemInput = {
   english: string;
   thai: string;
   emoji?: string;
+  image?: string; // file name in client/public/images/items; no image = show the emoji
 };
 
 export const items: ItemInput[] = [
   // Greetings
-  { key: "hello", kind: "word", english: "hello", thai: "สวัสดี", emoji: "🙋" },
-  { key: "goodbye", kind: "word", english: "goodbye", thai: "ลาก่อน", emoji: "👋" },
-  { key: "thank_you", kind: "phrase", english: "thank you", thai: "ขอบคุณ", emoji: "🙏" },
-  { key: "sorry", kind: "word", english: "sorry", thai: "ขอโทษ", emoji: "😔" },
-  { key: "good_morning", kind: "phrase", english: "good morning", thai: "สวัสดีตอนเช้า", emoji: "☀️" },
-  { key: "good_night", kind: "phrase", english: "good night", thai: "ราตรีสวัสดิ์", emoji: "🌙" },
-  { key: "how_are_you", kind: "sentence", english: "How are you?", thai: "สบายดีไหม", emoji: "😊" },
-  { key: "nice_to_meet_you", kind: "phrase", english: "Nice to meet you.", thai: "ยินดีที่ได้รู้จัก", emoji: "🤝" },
+  { key: "hello", kind: "word", english: "hello", thai: "สวัสดี", emoji: "🙋", image: "hello.webp" },
+  { key: "goodbye", kind: "word", english: "goodbye", thai: "ลาก่อน", emoji: "👋", image: "goodbye.webp" },
+  { key: "thank_you", kind: "phrase", english: "thank you", thai: "ขอบคุณ", emoji: "🙏", image: "thank_you.webp" },
+  { key: "sorry", kind: "word", english: "sorry", thai: "ขอโทษ", emoji: "😔", image: "sorry.webp" },
+  { key: "good_morning", kind: "phrase", english: "good morning", thai: "สวัสดีตอนเช้า", emoji: "☀️", image: "good_morning.webp" },
+  { key: "good_night", kind: "phrase", english: "good night", thai: "ราตรีสวัสดิ์", emoji: "🌙", image: "good_night.webp" },
+  { key: "how_are_you", kind: "sentence", english: "How are you?", thai: "สบายดีไหม", emoji: "😊", image: "how_are_you.webp" },
+  { key: "nice_to_meet_you", kind: "phrase", english: "Nice to meet you.", thai: "ยินดีที่ได้รู้จัก", emoji: "🤝", image: "nice_to_meet_you.webp" },
 
   // Family
-  { key: "mother", kind: "word", english: "mother", thai: "แม่", emoji: "👩" },
+  { key: "mother", kind: "word", english: "mother", thai: "แม่", emoji: "👩", image: "mother.webp" },
   { key: "father", kind: "word", english: "father", thai: "พ่อ", emoji: "👨" },
   { key: "sister", kind: "word", english: "sister", thai: "พี่สาว / น้องสาว", emoji: "👭" },
   { key: "brother", kind: "word", english: "brother", thai: "พี่ชาย / น้องชาย", emoji: "👬" },
@@ -31,7 +32,7 @@ export const items: ItemInput[] = [
   { key: "table_for_two", kind: "sentence", english: "A table for two, please.", thai: "ขอโต๊ะสำหรับสองคน", emoji: "🍽️" },
   { key: "see_menu", kind: "sentence", english: "Can I see the menu, please?", thai: "ขอดูเมนูหน่อย", emoji: "📋" },
   { key: "i_would_like_this", kind: "sentence", english: "I would like this one.", thai: "เอาอันนี้", emoji: "👉" },
-  { key: "water_please", kind: "phrase", english: "Water, please.", thai: "ขอน้ำเปล่า", emoji: "💧" },
+  { key: "water_please", kind: "phrase", english: "Water, please.", thai: "ขอน้ำเปล่า", emoji: "💧", image: "water_please.webp" },
   { key: "not_spicy", kind: "phrase", english: "Not spicy, please.", thai: "ขอไม่เผ็ด", emoji: "🌶️" },
   { key: "its_delicious", kind: "sentence", english: "It's delicious!", thai: "อร่อยมาก", emoji: "😋" },
   { key: "for_here_or_to_go", kind: "sentence", english: "For here or to go?", thai: "ทานที่นี่หรือกลับบ้าน", emoji: "🥡" },

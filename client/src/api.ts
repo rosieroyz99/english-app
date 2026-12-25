@@ -5,7 +5,7 @@ export type LevelSummary = {
   key: string; stage: Stage; order: number; titleEn: string; titleTh: string; itemCount: number;
 };
 export type Item = {
-  key: string; kind: "word" | "phrase" | "sentence"; english: string; thai: string; emoji?: string;
+  key: string; kind: "word" | "phrase" | "sentence"; english: string; thai: string; emoji?: string; image?: string;
 };
 export type LevelDetail = { key: string; stage: Stage; titleEn: string; titleTh: string; items: Item[] };
 

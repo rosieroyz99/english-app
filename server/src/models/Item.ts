@@ -7,6 +7,7 @@ const itemSchema = new Schema(
     english: { type: String, required: true, trim: true },
     thai: { type: String, required: true, trim: true },
     emoji: { type: String, trim: true },
+    image: { type: String, trim: true }, // file name in client/public/images/items
   },
   { timestamps: true },
 );

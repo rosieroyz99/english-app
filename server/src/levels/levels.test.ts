@@ -24,7 +24,7 @@ beforeEach(async () => {
   await mongoose.connection.db?.dropDatabase();
   const [hello, goodbye] = await ItemModel.create([
     { key: "hello", kind: "word", english: "hello", thai: "สวัสดี", emoji: "🙋" },
-    { key: "goodbye", kind: "word", english: "goodbye", thai: "ลาก่อน", emoji: "👋" },
+    { key: "goodbye", kind: "word", english: "goodbye", thai: "ลาก่อน", emoji: "👋", image: "goodbye.webp" },
   ]);
   await LevelModel.create([
     { key: "family", stage: "beginner", order: 2, titleEn: "Family", titleTh: "ครอบครัว", items: [] },
@@ -60,7 +60,7 @@ describe("GET /api/levels/:key", () => {
     const res = await (await loggedIn()).get("/api/levels/greetings").expect(200);
     expect(res.body.level.items.map((i: { key: string }) => i.key)).toEqual(["goodbye", "hello"]);
     expect(res.body.level.items[0]).toEqual({
-      key: "goodbye", kind: "word", english: "goodbye", thai: "ลาก่อน", emoji: "👋",
+      key: "goodbye", kind: "word", english: "goodbye", thai: "ลาก่อน", emoji: "👋", image: "goodbye.webp",
     });
   });
 
