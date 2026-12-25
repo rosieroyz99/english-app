@@ -29,12 +29,12 @@ export const items: ItemInput[] = [
   { key: "grandfather", kind: "word", english: "grandfather", thai: "ตา / ปู่", emoji: "👴", image: "grandfather.webp" },
 
   // Ordering food
-  { key: "table_for_two", kind: "sentence", english: "A table for two, please.", thai: "ขอโต๊ะสำหรับสองคน", emoji: "🍽️" },
-  { key: "see_menu", kind: "sentence", english: "Can I see the menu, please?", thai: "ขอดูเมนูหน่อย", emoji: "📋" },
-  { key: "i_would_like_this", kind: "sentence", english: "I would like this one.", thai: "เอาอันนี้", emoji: "👉" },
+  { key: "table_for_two", kind: "sentence", english: "A table for two, please.", thai: "ขอโต๊ะสำหรับสองคน", emoji: "🍽️", image: "table_for_two.webp" },
+  { key: "see_menu", kind: "sentence", english: "Can I see the menu, please?", thai: "ขอดูเมนูหน่อย", emoji: "📋", image: "see_menu.webp" },
+  { key: "i_would_like_this", kind: "sentence", english: "I would like this one.", thai: "เอาอันนี้", emoji: "👉", image: "i_would_like_this.webp" },
   { key: "water_please", kind: "phrase", english: "Water, please.", thai: "ขอน้ำเปล่า", emoji: "💧", image: "water_please.webp" },
-  { key: "not_spicy", kind: "phrase", english: "Not spicy, please.", thai: "ขอไม่เผ็ด", emoji: "🌶️" },
-  { key: "its_delicious", kind: "sentence", english: "It's delicious!", thai: "อร่อยมาก", emoji: "😋" },
-  { key: "for_here_or_to_go", kind: "sentence", english: "For here or to go?", thai: "ทานที่นี่หรือกลับบ้าน", emoji: "🥡" },
-  { key: "check_please", kind: "sentence", english: "Can I have the check, please?", thai: "ขอเช็คบิลด้วย", emoji: "🧾" },
+  { key: "not_spicy", kind: "phrase", english: "Not spicy, please.", thai: "ขอไม่เผ็ด", emoji: "🌶️", image: "not_spicy.webp" },
+  { key: "its_delicious", kind: "sentence", english: "It's delicious!", thai: "อร่อยมาก", emoji: "😋", image: "its_delicious.webp" },
+  { key: "for_here_or_to_go", kind: "sentence", english: "For here or to go?", thai: "ทานที่นี่หรือกลับบ้าน", emoji: "🥡", image: "for_here_or_to_go.webp" },
+  { key: "check_please", kind: "sentence", english: "Can I have the check, please?", thai: "ขอเช็คบิลด้วย", emoji: "🧾", image: "check_please.webp" },
 ];
