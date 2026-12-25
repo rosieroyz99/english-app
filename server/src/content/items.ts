@@ -28,6 +28,16 @@ export const items: ItemInput[] = [
   { key: "grandmother", kind: "word", english: "grandmother", thai: "ยาย / ย่า", emoji: "👵", image: "grandmother.webp" },
   { key: "grandfather", kind: "word", english: "grandfather", thai: "ตา / ปู่", emoji: "👴", image: "grandfather.webp" },
 
+  // Animals
+  { key: "cat", kind: "word", english: "cat", thai: "แมว", emoji: "🐱", image: "cat.webp" },
+  { key: "dog", kind: "word", english: "dog", thai: "สุนัข", emoji: "🐶", image: "dog.webp" },
+  { key: "bird", kind: "word", english: "bird", thai: "นก", emoji: "🐦", image: "bird.webp" },
+  { key: "fish", kind: "word", english: "fish", thai: "ปลา", emoji: "🐟", image: "fish.webp" },
+  { key: "chicken", kind: "word", english: "chicken", thai: "ไก่", emoji: "🐔", image: "chicken.webp" },
+  { key: "cow", kind: "word", english: "cow", thai: "วัว", emoji: "🐮", image: "cow.webp" },
+  { key: "monkey", kind: "word", english: "monkey", thai: "ลิง", emoji: "🐵", image: "monkey.webp" },
+  { key: "elephant", kind: "word", english: "elephant", thai: "ช้าง", emoji: "🐘", image: "elephant.webp" },
+
   // Ordering food
   { key: "table_for_two", kind: "sentence", english: "A table for two, please.", thai: "ขอโต๊ะสำหรับสองคน", emoji: "🍽️", image: "table_for_two.webp" },
   { key: "see_menu", kind: "sentence", english: "Can I see the menu, please?", thai: "ขอดูเมนูหน่อย", emoji: "📋", image: "see_menu.webp" },

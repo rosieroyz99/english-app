@@ -16,13 +16,15 @@ type Status = "done" | "next" | "open" | "locked";
 function levelStatuses(levels: LevelSummary[], doneKeys: Set<string>, startStage: Stage | null) {
   const found = levels.findIndex((level) => level.stage === startStage);
   const startIndex = found === -1 ? 0 : found;
-  const nextIndex = levels.findIndex((level, i) => i >= startIndex && !doneKeys.has(level.key));
+  let nextIndex = levels.findIndex((level, i) => i >= startIndex && !doneKeys.has(level.key));
+  // Everything from your stage on is done: point to an easier level you haven't tried.
+  if (nextIndex === -1) nextIndex = levels.findIndex((level) => !doneKeys.has(level.key));
 
   return new Map<string, Status>(
     levels.map((level, i): [string, Status] => {
       if (doneKeys.has(level.key)) return [level.key, "done"];
       if (i === nextIndex) return [level.key, "next"];
-      if (nextIndex !== -1 && i > nextIndex) return [level.key, "locked"];
+      if (i >= startIndex && nextIndex !== -1 && i > nextIndex) return [level.key, "locked"];
       return [level.key, "open"];
     }),
   );
