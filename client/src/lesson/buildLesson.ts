@@ -25,9 +25,16 @@ function optionsFor(item: Item, all: Item[], random: () => number): Item[] {
   return shuffle([item, ...wrong], random);
 }
 
+// 1. Learn 4 words, then quiz those 4. Repeat until every word is learned.
+// 2. Quiz every word again, all mixed together, with a different kind of question.
 export function buildLesson(items: Item[], random = Math.random): Step[] {
   const steps: Step[] = [];
-  let quizCount = 0;
+  const firstType = new Map<string, number>(); // item key -> which quiz type it got first
+
+  function addQuiz(item: Item, typeIndex: number) {
+    const type = QUIZ_TYPES[typeIndex % QUIZ_TYPES.length];
+    steps.push({ type, item, options: optionsFor(item, items, random) });
+  }
 
   for (let start = 0; start < items.length; start += GROUP_SIZE) {
     const group = items.slice(start, start + GROUP_SIZE);
@@ -35,10 +42,18 @@ export function buildLesson(items: Item[], random = Math.random): Step[] {
     for (const item of group) steps.push({ type: "intro", item });
 
     for (const item of shuffle(group, random)) {
-      const type = QUIZ_TYPES[quizCount % QUIZ_TYPES.length];
-      steps.push({ type, item, options: optionsFor(item, items, random) });
-      quizCount++;
+      const typeIndex = firstType.size;
+      firstType.set(item.key, typeIndex);
+      addQuiz(item, typeIndex);
     }
   }
+
+  const finalRound = shuffle(items, random);
+  // Don't ask about the same word twice in a row.
+  if (finalRound.length > 1 && finalRound[0].key === steps[steps.length - 1].item.key) {
+    finalRound.push(finalRound.shift()!);
+  }
+  for (const item of finalRound) addQuiz(item, firstType.get(item.key)! + 1);
+
   return steps;
 }
