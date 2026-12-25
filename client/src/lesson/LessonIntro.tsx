@@ -1,23 +1,21 @@
 import { Fragment } from "react";
-import { ArrowDown, BookOpen, ListChecks, Repeat } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { Link } from "react-router";
+import { MODES } from "./modes";
 
 const PARTS = [
   {
-    icon: BookOpen,
-    title: "Learn · เรียนรู้",
+    ...MODES.learn,
     en: "See the picture and hear the word",
     th: "ดูภาพและฟังเสียง",
   },
   {
-    icon: ListChecks,
-    title: "Quiz · ตอบคำถาม",
+    ...MODES.quiz,
     en: "Pick the right answer",
     th: "เลือกคำตอบที่ถูกต้อง",
   },
   {
-    icon: Repeat,
-    title: "Repeat · ทบทวน",
+    ...MODES.repeat,
     en: "Every word comes back to help you remember",
     th: "ทุกคำจะกลับมาอีกครั้งเพื่อช่วยให้จำได้",
   },
@@ -45,7 +43,7 @@ export default function LessonIntro({ titleEn, titleTh, onStart }: Props) {
               </li>
             )}
             <li className="flex w-full items-center gap-4 rounded-2xl bg-white p-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cocoa text-blush">
+              <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-cocoa ${part.bar}`}>
                 <part.icon aria-hidden="true" size={24} />
               </span>
               <div>

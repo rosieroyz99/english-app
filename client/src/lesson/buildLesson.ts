@@ -1,10 +1,11 @@
 import type { Item } from "../api";
+import type { Mode } from "./modes";
 
 export type QuizType = "pickThai" | "pickEnglish" | "listen";
 
 export type Step =
-  | { type: "intro"; item: Item }
-  | { type: QuizType; item: Item; options: Item[] };
+  | { type: "intro"; mode: Mode; item: Item }
+  | { type: QuizType; mode: Mode; item: Item; options: Item[] };
 
 const GROUP_SIZE = 4;
 const QUIZ_TYPES: QuizType[] = ["pickThai", "pickEnglish", "listen"];
@@ -31,20 +32,20 @@ export function buildLesson(items: Item[], random = Math.random): Step[] {
   const steps: Step[] = [];
   const firstType = new Map<string, number>(); // item key -> which quiz type it got first
 
-  function addQuiz(item: Item, typeIndex: number) {
+  function addQuiz(mode: Mode, item: Item, typeIndex: number) {
     const type = QUIZ_TYPES[typeIndex % QUIZ_TYPES.length];
-    steps.push({ type, item, options: optionsFor(item, items, random) });
+    steps.push({ type, mode, item, options: optionsFor(item, items, random) });
   }
 
   for (let start = 0; start < items.length; start += GROUP_SIZE) {
     const group = items.slice(start, start + GROUP_SIZE);
 
-    for (const item of group) steps.push({ type: "intro", item });
+    for (const item of group) steps.push({ type: "intro", mode: "learn", item });
 
     for (const item of shuffle(group, random)) {
       const typeIndex = firstType.size;
       firstType.set(item.key, typeIndex);
-      addQuiz(item, typeIndex);
+      addQuiz("quiz", item, typeIndex);
     }
   }
 
@@ -53,7 +54,7 @@ export function buildLesson(items: Item[], random = Math.random): Step[] {
   if (finalRound.length > 1 && finalRound[0].key === steps[steps.length - 1].item.key) {
     finalRound.push(finalRound.shift()!);
   }
-  for (const item of finalRound) addQuiz(item, firstType.get(item.key)! + 1);
+  for (const item of finalRound) addQuiz("repeat", item, firstType.get(item.key)! + 1);
 
   return steps;
 }

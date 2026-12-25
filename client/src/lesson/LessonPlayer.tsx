@@ -4,6 +4,8 @@ import { Link } from "react-router";
 import { api, type Item, type LevelDetail } from "../api";
 import { buildLesson, type Step } from "./buildLesson";
 import LessonIntro from "./LessonIntro";
+import { MODES } from "./modes";
+import ProgressBar from "./ProgressBar";
 import { canSpeak, getRate, setRate, speak } from "./speak";
 import { isMuted, playFinish, playRight, playWrong, setMuted, unlockAudio } from "./sounds";
 
@@ -159,7 +161,7 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
 
   const current = step;
   const isRight = picked === current.item.key;
-  const progress = Math.round((index / steps.length) * 100);
+  const mode = MODES[current.mode];
 
   function next() {
     unlockAudio(); // a tap is the only time iOS lets audio start
@@ -182,7 +184,7 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
       setStreak(0);
       playWrong();
       setMistakes((m) => m + 1);
-      setSteps((s) => [...s, current]); // try this one again at the end
+      setSteps((s) => [...s, { ...current, mode: "repeat" }]); // try this one again at the end
     }
   }
 
@@ -198,8 +200,12 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
     <div className="flex w-full max-w-sm flex-col gap-6 pb-44">
       <div className="flex items-center gap-3">
         <Link to="/" aria-label="Quit lesson" className="text-2xl">✕</Link>
-        <div className="h-3 flex-1 rounded-full bg-white">
-          <div className="h-3 rounded-full bg-cocoa transition-all" style={{ width: `${progress}%` }} />
+        <div className="flex flex-1 flex-col gap-1">
+          <p className="flex items-center justify-center gap-1.5 text-sm font-bold">
+            <mode.icon aria-hidden="true" size={16} />
+            {mode.title}
+          </p>
+          <ProgressBar steps={steps} done={index} />
         </div>
         <MuteButton muted={muted} onClick={toggleMute} />
       </div>
