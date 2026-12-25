@@ -38,6 +38,18 @@ export const items: ItemInput[] = [
   { key: "monkey", kind: "word", english: "monkey", thai: "ลิง", emoji: "🐵", image: "monkey.webp" },
   { key: "elephant", kind: "word", english: "elephant", thai: "ช้าง", emoji: "🐘", image: "elephant.webp" },
 
+  // Numbers
+  { key: "one", kind: "word", english: "one", thai: "หนึ่ง", emoji: "1️⃣", image: "one.webp" },
+  { key: "two", kind: "word", english: "two", thai: "สอง", emoji: "2️⃣", image: "two.webp" },
+  { key: "three", kind: "word", english: "three", thai: "สาม", emoji: "3️⃣", image: "three.webp" },
+  { key: "four", kind: "word", english: "four", thai: "สี่", emoji: "4️⃣", image: "four.webp" },
+  { key: "five", kind: "word", english: "five", thai: "ห้า", emoji: "5️⃣", image: "five.webp" },
+  { key: "six", kind: "word", english: "six", thai: "หก", emoji: "6️⃣", image: "six.webp" },
+  { key: "seven", kind: "word", english: "seven", thai: "เจ็ด", emoji: "7️⃣", image: "seven.webp" },
+  { key: "eight", kind: "word", english: "eight", thai: "แปด", emoji: "8️⃣", image: "eight.webp" },
+  { key: "nine", kind: "word", english: "nine", thai: "เก้า", emoji: "9️⃣", image: "nine.webp" },
+  { key: "ten", kind: "word", english: "ten", thai: "สิบ", emoji: "🔟", image: "ten.webp" },
+
   // Ordering food
   { key: "table_for_two", kind: "sentence", english: "A table for two, please.", thai: "ขอโต๊ะสำหรับสองคน", emoji: "🍽️", image: "table_for_two.webp" },
   { key: "see_menu", kind: "sentence", english: "Can I see the menu, please?", thai: "ขอดูเมนูหน่อย", emoji: "📋", image: "see_menu.webp" },
