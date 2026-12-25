@@ -3,20 +3,23 @@ import { Link, Navigate, useParams } from "react-router";
 import { api, ApiError, type LevelDetail } from "../api";
 import { useAuth } from "../auth/AuthContext";
 import LessonPlayer from "../lesson/LessonPlayer";
+import { loadReviewLevels } from "../lesson/reviewLevels";
 
 export default function LessonPage() {
   const { key = "" } = useParams();
   const { user, loading } = useAuth();
   const [level, setLevel] = useState<LevelDetail | null>(null);
+  const [reviewLevels, setReviewLevels] = useState<LevelDetail[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
     // Ignore a slow reply for a page we already left.
     let ignore = false;
-    api
-      .level(key)
-      .then((data) => {
-        if (!ignore) setLevel(data.level);
+    Promise.all([api.level(key), loadReviewLevels(key)])
+      .then(([data, review]) => {
+        if (ignore) return;
+        setReviewLevels(review);
+        setLevel(data.level);
       })
       .catch((err) => {
         if (ignore) return;
@@ -34,7 +37,7 @@ export default function LessonPage() {
   if (loading) return <p>Loading... · กำลังโหลด...</p>;
   if (!user) return <Navigate to="/login" replace />;
 
-  if (level) return <LessonPlayer key={level.key} level={level} />;
+  if (level) return <LessonPlayer key={level.key} level={level} reviewLevels={reviewLevels} />;
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">

@@ -81,8 +81,10 @@ function ItemPicture({ item }: { item: Item }) {
   return <img src={`/images/items/${item.image}`} alt="" className="aspect-square w-full max-w-64 rounded-2xl" />;
 }
 
-export default function LessonPlayer({ level }: { level: LevelDetail }) {
-  const [steps, setSteps] = useState<Step[]>(() => buildLesson(level.items));
+type Props = { level: LevelDetail; reviewLevels: LevelDetail[] };
+
+export default function LessonPlayer({ level, reviewLevels }: Props) {
+  const [steps, setSteps] = useState<Step[]>(() => buildLesson(level.items, reviewLevels));
   const [started, setStarted] = useState(false); // false = still on the "how it works" page
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -109,7 +111,7 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
   }
 
   function restart() {
-    setSteps(buildLesson(level.items));
+    setSteps(buildLesson(level.items, reviewLevels));
     setIndex(0);
     setPicked(null);
     setMistakes(0);
@@ -183,7 +185,7 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
     } else {
       setStreak(0);
       playWrong();
-      setMistakes((m) => m + 1);
+      if (!current.reviewOf) setMistakes((m) => m + 1); // old words don't hurt this lesson's score
       setSteps((s) => [...s, { ...current, mode: "repeat" }]); // try this one again at the end
     }
   }
