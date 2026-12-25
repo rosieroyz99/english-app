@@ -20,13 +20,13 @@ export const items: ItemInput[] = [
 
   // Family
   { key: "mother", kind: "word", english: "mother", thai: "แม่", emoji: "👩", image: "mother.webp" },
-  { key: "father", kind: "word", english: "father", thai: "พ่อ", emoji: "👨" },
-  { key: "sister", kind: "word", english: "sister", thai: "พี่สาว / น้องสาว", emoji: "👭" },
-  { key: "brother", kind: "word", english: "brother", thai: "พี่ชาย / น้องชาย", emoji: "👬" },
-  { key: "son", kind: "word", english: "son", thai: "ลูกชาย", emoji: "👦" },
-  { key: "daughter", kind: "word", english: "daughter", thai: "ลูกสาว", emoji: "👧" },
-  { key: "grandmother", kind: "word", english: "grandmother", thai: "ยาย / ย่า", emoji: "👵" },
-  { key: "grandfather", kind: "word", english: "grandfather", thai: "ตา / ปู่", emoji: "👴" },
+  { key: "father", kind: "word", english: "father", thai: "พ่อ", emoji: "👨", image: "father.webp" },
+  { key: "sister", kind: "word", english: "sister", thai: "พี่สาว / น้องสาว", emoji: "👭", image: "sister.webp" },
+  { key: "brother", kind: "word", english: "brother", thai: "พี่ชาย / น้องชาย", emoji: "👬", image: "brother.webp" },
+  { key: "son", kind: "word", english: "son", thai: "ลูกชาย", emoji: "👦", image: "son.webp" },
+  { key: "daughter", kind: "word", english: "daughter", thai: "ลูกสาว", emoji: "👧", image: "daughter.webp" },
+  { key: "grandmother", kind: "word", english: "grandmother", thai: "ยาย / ย่า", emoji: "👵", image: "grandmother.webp" },
+  { key: "grandfather", kind: "word", english: "grandfather", thai: "ตา / ปู่", emoji: "👴", image: "grandfather.webp" },
 
   // Ordering food
   { key: "table_for_two", kind: "sentence", english: "A table for two, please.", thai: "ขอโต๊ะสำหรับสองคน", emoji: "🍽️" },
