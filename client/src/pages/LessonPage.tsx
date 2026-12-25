@@ -37,7 +37,8 @@ export default function LessonPage() {
   if (loading) return <p>Loading... · กำลังโหลด...</p>;
   if (!user) return <Navigate to="/login" replace />;
 
-  if (level) return <LessonPlayer key={level.key} level={level} reviewLevels={reviewLevels} />;
+  // After tapping Review, the old lesson is still in state until the new one loads.
+  if (level?.key === key) return <LessonPlayer key={level.key} level={level} reviewLevels={reviewLevels} />;
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">

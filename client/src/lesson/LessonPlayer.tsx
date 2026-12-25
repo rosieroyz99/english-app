@@ -6,6 +6,7 @@ import { buildLesson, type Step } from "./buildLesson";
 import LessonIntro from "./LessonIntro";
 import { MODES } from "./modes";
 import ProgressBar from "./ProgressBar";
+import SuggestionBox, { type MissedWord } from "./SuggestionBox";
 import { canSpeak, getRate, setRate, speak } from "./speak";
 import { isMuted, playFinish, playRight, playWrong, setMuted, unlockAudio } from "./sounds";
 
@@ -89,6 +90,7 @@ export default function LessonPlayer({ level, reviewLevels }: Props) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const [missedOld, setMissedOld] = useState<MissedWord[]>([]); // old words missed at least once
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [streak, setStreak] = useState(0); // right answers in a row
   const [muted, setMutedState] = useState(isMuted);
@@ -115,6 +117,7 @@ export default function LessonPlayer({ level, reviewLevels }: Props) {
     setIndex(0);
     setPicked(null);
     setMistakes(0);
+    setMissedOld([]);
     setSaveState("idle");
     setStreak(0);
   }
@@ -151,6 +154,7 @@ export default function LessonPlayer({ level, reviewLevels }: Props) {
             <button onClick={save} className="underline">Try again · ลองอีกครั้ง</button>
           </p>
         )}
+        {steps.some((s) => s.type !== "intro" && s.reviewOf) && <SuggestionBox missed={missedOld} />}
         <button onClick={restart} className="w-full rounded-lg border-2 border-cocoa py-3 font-bold">
           Practice again · ฝึกอีกครั้ง
         </button>
@@ -176,6 +180,11 @@ export default function LessonPlayer({ level, reviewLevels }: Props) {
     }
   }
 
+  // Each old word counts once, even if it's missed again when it comes back.
+  function noteMissedOld(item: Item, from: LevelDetail) {
+    setMissedOld((list) => (list.some((word) => word.item.key === item.key) ? list : [...list, { item, level: from }]));
+  }
+
   function choose(option: Item) {
     if (current.type === "intro" || picked) return;
     setPicked(option.key);
@@ -185,7 +194,8 @@ export default function LessonPlayer({ level, reviewLevels }: Props) {
     } else {
       setStreak(0);
       playWrong();
-      if (!current.reviewOf) setMistakes((m) => m + 1); // old words don't hurt this lesson's score
+      if (current.reviewOf) noteMissedOld(current.item, current.reviewOf);
+      else setMistakes((m) => m + 1); // old words don't hurt this lesson's score
       setSteps((s) => [...s, { ...current, mode: "repeat" }]); // try this one again at the end
     }
   }
