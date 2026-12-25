@@ -15,16 +15,16 @@ export const levels: LevelInput[] = [
     items: ["hello", "goodbye", "thank_you", "sorry", "good_morning", "good_night", "how_are_you", "nice_to_meet_you"],
   },
   {
-    key: "family", stage: "beginner", titleEn: "Family", titleTh: "ครอบครัว",
-    items: ["mother", "father", "sister", "brother", "son", "daughter", "grandmother", "grandfather"],
+    key: "numbers", stage: "beginner", titleEn: "Numbers", titleTh: "ตัวเลข",
+    items: ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"],
   },
   {
     key: "animals", stage: "beginner", titleEn: "Animals", titleTh: "สัตว์",
     items: ["cat", "dog", "bird", "fish", "chicken", "cow", "monkey", "elephant"],
   },
   {
-    key: "numbers", stage: "beginner", titleEn: "Numbers", titleTh: "ตัวเลข",
-    items: ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"],
+    key: "family", stage: "beginner", titleEn: "Family", titleTh: "ครอบครัว",
+    items: ["mother", "father", "sister", "brother", "son", "daughter", "grandmother", "grandfather"],
   },
   {
     key: "ordering_food", stage: "intermediate", titleEn: "Ordering food", titleTh: "สั่งอาหาร",
