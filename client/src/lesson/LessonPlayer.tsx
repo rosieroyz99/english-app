@@ -3,6 +3,7 @@ import { Music, Rabbit, Turtle, Volume2 } from "lucide-react";
 import { Link } from "react-router";
 import { api, type Item, type LevelDetail } from "../api";
 import { buildLesson, type Step } from "./buildLesson";
+import LessonIntro from "./LessonIntro";
 import { canSpeak, getRate, setRate, speak } from "./speak";
 import { isMuted, playFinish, playRight, playWrong, setMuted, unlockAudio } from "./sounds";
 
@@ -80,6 +81,7 @@ function ItemPicture({ item }: { item: Item }) {
 
 export default function LessonPlayer({ level }: { level: LevelDetail }) {
   const [steps, setSteps] = useState<Step[]>(() => buildLesson(level.items));
+  const [started, setStarted] = useState(false); // false = still on the "how it works" page
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
@@ -91,8 +93,8 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
 
   // Say the word out loud on new cards and listening questions.
   useEffect(() => {
-    if (step && (step.type === "intro" || step.type === "listen")) speak(step.item.english);
-  }, [index, step]);
+    if (started && step && (step.type === "intro" || step.type === "listen")) speak(step.item.english);
+  }, [started, index, step]);
 
   async function save() {
     setSaveState("saving");
@@ -117,6 +119,13 @@ export default function LessonPlayer({ level }: { level: LevelDetail }) {
     setMuted(!muted);
     setMutedState(!muted);
   }
+
+  function start() {
+    unlockAudio(); // a tap is the only time iOS lets audio start
+    setStarted(true);
+  }
+
+  if (!started) return <LessonIntro titleEn={level.titleEn} titleTh={level.titleTh} onStart={start} />;
 
   // No step left: the lesson is over.
   if (!step) {
